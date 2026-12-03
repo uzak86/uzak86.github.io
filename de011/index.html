@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowflake + dbt build-along: chapter 4 files</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:760px;margin:48px auto;padding:0 16px;line-height:1.6;color:#1a1a1a;background:#fff}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}pre{background:#f4f5f7;padding:12px;overflow-x:auto;border-radius:6px}.note{color:#555;font-size:.95em}a{color:#0b5cad}</style>
+</head>
+<body>
+<h1>Snowflake + dbt build-along: chapter 4 files</h1>
+<p>Everything you need to follow chapter 4: a revenue mart built from the chapter-3 snapshot. This example books a sale on the order date when the snapshot first saw the order as completed. When the snapshot captures a change from completed to refunded, the mart books that refund on the date the shop recorded the change. The data is synthetic: the same small online shop as chapters 1–3.</p>
+<p><strong><a href="files/snowflake-dbt-chapter-4.zip">Download everything (zip)</a></strong></p>
+
+<h2>What's in it</h2>
+<ul>
+<li><a href="files/snowflake-dbt-chapter-4/shop_analytics/models/marts/fct_daily_revenue_events.sql">models/marts/fct_daily_revenue_events.sql</a>: the new model. One row per day on which revenue moved: sales, refunds and net revenue.</li>
+<li><a href="files/snowflake-dbt-chapter-4/shop_analytics/tests/assert_revenue_events_reconcile_to_current.sql">tests/assert_revenue_events_reconcile_to_current.sql</a>: the reconciliation test (all-time net revenue against the value of orders that are completed now and were first seen completed).</li>
+<li><a href="files/snowflake-dbt-chapter-4/shop_analytics/analyses/october_revenue_three_ways.sql">analyses/october_revenue_three_ways.sql</a>: October read three ways, plus the 2 November row. Run it with <code>dbt show</code>.</li>
+<li><code>shop_analytics/</code> (in the zip): the whole dbt project as it is at the end of chapter 4, including the chapter-3 snapshot.</li>
+<li><code>data/</code>: the raw files. <a href="files/snowflake-dbt-chapter-4/data/orders.csv">orders.csv</a> and <a href="files/snowflake-dbt-chapter-4/data/customers.csv">customers.csv</a> (chapter 1), <a href="files/snowflake-dbt-chapter-4/data/orders_2026-11-01.csv">orders_2026-11-01.csv</a> (chapter 2's late orders) and <a href="files/snowflake-dbt-chapter-4/data/order_updates_2026-11-02.csv">order_updates_2026-11-02.csv</a> (chapter 3's status updates, into <code>raw.order_updates</code>).</li>
+<li><code>tests/</code>: <a href="files/snowflake-dbt-chapter-4/tests/de011_course_ch4_test_v1.py">the runnable test</a> I used to check every figure in the video on DuckDB (a stand-in for Snowflake, same models and test SQL), and the scripts that generate the synthetic data.</li>
+</ul>
+
+<h2>Running it</h2>
+<p>Snowflake setup, the dbt profile and key-pair sign-in are the same as in chapter 1: <a href="../de008/">chapter 1 files</a>. Load the files in the order the chapters do: the snapshot needs a run before the status updates are loaded (chapter 3). If its first run comes after them, the eight refunds are never booked; that is the first limit in this chapter.</p>
+<p class="note">Tested on my own Snowflake trial with dbt Core 1.12.6 and dbt-snowflake 1.11.6.</p>
+
+<h2>What you should see</h2>
+<ul>
+<li>Second build: <code>PASS=30</code> of 30.</li>
+<li>The last row of <code>fct_daily_revenue_events</code>: 2026-11-02, sales 0.00, refunds 1,199.44, net −1,199.44.</li>
+<li>October: chapter-2 mart £542,468.59, current status £541,269.15, event-dated £542,468.59.</li>
+<li>All time: sales £561,459.49, refunds £1,199.44, net £560,260.05.</li>
+</ul>
+<p><a href="../">Home</a></p>
+</body></html>
