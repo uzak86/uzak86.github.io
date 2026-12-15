@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: fct_orders
+    description: One row per order, built incrementally; each run re-reads staged orders placed on or after the latest ordered_at already loaded minus 3 days, matched on order_id.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+  - name: fct_daily_revenue
+    description: One row per calendar day of orders; completed revenue and refunded value in GBP.
+    columns:
+      - name: order_date
+        data_tests:
+          - unique
+          - not_null
+  - name: fct_daily_revenue_events
+    description: One row per day on which revenue moved, read from orders_snapshot. A sale counts on the day the order was placed (first version the snapshot saw was 'completed'); a refund counts on the date of its recorded status change (dbt_valid_from = the source's updated_at under the timestamp strategy) for a 'refunded' version that follows a 'completed' one. Written for a one-way lifecycle (completed to refunded, non-null statuses). No period lock — a change captured later but dated in an earlier period changes that period.
+    columns:
+      - name: revenue_date
+        data_tests:
+          - unique
+          - not_null

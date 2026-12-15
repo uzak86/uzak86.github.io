@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowflake + dbt build-along: chapter 5 files</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:760px;margin:48px auto;padding:0 16px;line-height:1.6;color:#1a1a1a;background:#fff}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}code{background:#f3f3f3;padding:1px 4px;border-radius:3px}.note{color:#555;font-size:.95rem}</style>
+</head>
+<body>
+<h1>Snowflake + dbt build-along: chapter 5 files</h1>
+<p>Everything you need to follow chapter 5: a new orders file arrives with a status the pipeline has never seen, and the same project is run two ways. In this project, <code>dbt run</code> then <code>dbt test</code> put the three new rows into the order table and changed the daily revenue table before the test failed; <code>dbt build</code> skipped the dependent steps, so the four downstream tables we checked stayed as they were, while the staging view already showed the new rows. The dbt project itself is the same as at the end of chapter 4.</p>
+<p><strong><a href="files/snowflake-dbt-chapter-5.zip">Download everything (zip)</a></strong></p>
+
+<h2>What's in it</h2>
+<ul>
+<li><a href="files/snowflake-dbt-chapter-5/data/orders_2026-11-03.csv">data/orders_2026-11-03.csv</a>: the new file. 150 orders placed on 2 November, 129 completed, and 3 with the status <code>Chargeback</code>.</li>
+<li><a href="files/snowflake-dbt-chapter-5/shop_analytics/models/staging/_shop__models.yml">models/staging/_shop__models.yml</a>: the <code>accepted_values</code> test on <code>order_status</code> that has been there since chapter 1.</li>
+<li><a href="files/snowflake-dbt-chapter-5/changes/severity-warn.diff">changes/severity-warn.diff</a>: the two lines (<code>config:</code> and <code>severity: warn</code>) used for the warning run. It is not kept in the project.</li>
+<li><code>shop_analytics/</code> (in the zip): the whole dbt project, unchanged from chapter 4.</li>
+<li><code>data/</code>: every raw file, in the order the chapters load them.</li>
+<li><code>tests/</code>: <a href="files/snowflake-dbt-chapter-5/tests/de012_course_ch5_test_v2.py">the runnable test</a> that checks the core results of the chapter on DuckDB (a stand-in for Snowflake, not Snowflake itself), and the scripts that make the synthetic data. The figures specific to the Snowflake run in the video (for example the before-and-after row counts of the snapshot and the event-dated revenue table) come from that Snowflake run, not from this test.</li>
+</ul>
+
+<h2>Running it</h2>
+<p>Snowflake setup, the dbt profile and key-pair sign-in are the same as in chapter 1: <a href="../de008/">chapter 1 files</a>. Start from the end of chapter 4 (<a href="../de011/">chapter 4 files</a>), load <code>orders_2026-11-03.csv</code>, then try both ways on separate copies of the tables: <code>dbt run</code> followed by <code>dbt test</code>, and <code>dbt build</code>.</p>
+<p class="note">Run on my own Snowflake trial with dbt Core 1.12.6 and dbt-snowflake 1.11.6, on synthetic data.</p>
+
+<h2>What you should see</h2>
+<ul>
+<li><code>dbt run</code>, then <code>dbt test</code>: all 7 models succeed; <code>fct_orders</code> goes from 5,163 to 5,313 rows, 3 of them chargebacks; the daily revenue row for 2 November shows 150 orders, 129 completed, £16,432.54 completed revenue; then the <code>accepted_values</code> test fails (PASS=21, ERROR=1).</li>
+<li><code>dbt build</code>: PASS=12, ERROR=1, SKIP=17. The four downstream tables we checked stay as they were (<code>fct_orders</code> keeps 5,163 orders and nothing from 2 November); the staging view shows the 3 chargeback rows, because a view reads the raw data every time you query it.</li>
+<li>With the test at <code>severity: warn</code> and warnings not promoted to errors: PASS=29, WARN=1; the snapshot and <code>fct_orders</code> take the 3 chargeback rows.</li>
+</ul>
+<p><a href="../">Home</a></p>
+</body></html>

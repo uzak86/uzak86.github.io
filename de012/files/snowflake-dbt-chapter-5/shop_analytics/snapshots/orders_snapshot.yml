@@ -1,0 +1,8 @@
+snapshots:
+  - name: orders_snapshot
+    relation: ref('int_orders__status_applied')
+    description: Order history. One row per version of an order; a status change closes the old row (dbt_valid_to) and opens a new one (dbt_valid_from). Captures changes only when the snapshot runs.
+    config:
+      unique_key: order_id
+      strategy: timestamp
+      updated_at: updated_at

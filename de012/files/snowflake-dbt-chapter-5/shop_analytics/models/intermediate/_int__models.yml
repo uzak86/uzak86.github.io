@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: int_orders__status_applied
+    description: One row per order with its current status (latest status update, else the status it was placed with) and updated_at, the time that status took effect. Shows only the current state; history is kept by the orders_snapshot snapshot.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null
